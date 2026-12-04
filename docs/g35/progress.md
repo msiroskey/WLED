@@ -6,7 +6,7 @@ Claude reads this file at the start of every session and updates it at the end o
 
 | # | Sprint | Status | Closed | Commit |
 |---|---|---|---|---|
-| 00 | Setup and baseline builds | not started | | |
+| 00 | Setup and baseline builds | waiting on human gate | | |
 | 01 | Protocol core and host tests | not started | | |
 | 02 | Hardware spike (standalone) | not started | | |
 | 03 | G35Bus and RMT slot transport | not started | | |
@@ -20,14 +20,14 @@ Status values: `not started` · `in progress` · `blocked: <reason>` · `waiting
 
 ## Current focus
 
-Next: **Sprint 00**. Install the kit, then get baseline builds and the hardware hookup working.
+Next: **Sprint 01**. Sprint 00 is complete except the C3 part of Gate A, which Michael deferred until he has a C3 board (see Open questions).
 
 ## Baseline (filled in by Sprint 00)
 
 | Env | Flash used | RAM used | Notes |
 |---|---|---|---|
-| esp32dev_g35 | | | |
-| esp32c3_g35 | | | |
+| esp32dev_g35 | 1,334,851 / 1,572,864 B (84.9%) | 86,888 / 327,680 B (26.5%) | Upstream at bee516b, no `wled00/` changes. PlatformIO 6.2.0, tasmota platform 2026.05.50, arduino-esp32 v3.3.8.260506 |
+| esp32c3_g35 | 1,320,250 / 1,572,864 B (83.9%) | 74,120 / 327,680 B (22.6%) | Same baseline |
 
 ## Hardware findings
 
@@ -51,6 +51,8 @@ These are facts observed on the real strings. Later sprints rely on them.
 
 ## Open questions
 
+- Sprint 00 Gate A, C3 part: boot test deferred until a C3 board is available (Michael's decision, 2026-12-04). Run `esp32c3_g35` upload + monitor, check `WLED-AP` and the UI, then mark Sprint 00 `done`. Sprint 01 needs no hardware. Later sprints have C3 gates (02 gate C, 04 gate E, 05 gate F C3 check, 06 spot-check), so a C3 board is needed by Sprint 02.
+- Sprint branches: git cannot hold both `g35` and `g35/<name>` (`refs/heads/g35` is a file). Sprint branches are therefore named `g35-sprint-NN`, branched from `g35`. CLAUDE.md's "`g35/*` branch" wording should become `g35-*`.
 - Multi-string on a C3 would need a new SPI-based G35 driver (ADR-1 option E). Out of scope unless a C3 multi-string controller is wanted later.
 
 ## Session log
@@ -62,3 +64,13 @@ These are facts observed on the real strings. Later sprints rely on them.
 - Not verified / assumptions: …
 - Next: …
 -->
+
+### 2026-12-03: Sprint 00: Setup and baseline builds
+- Did: worked on branch `g35-sprint-00` (one branch per sprint, as Michael asked). Installed PlatformIO 6.2.0 in the cloud container. Ran the web UI build and both G35 firmware builds. Recorded the baseline sizes.
+- Verified: toolchain git 2.43.0, node v22.23.5, python 3.13.18, g++ 13.3.0, pio 6.2.0. `pio project config` lists `esp32dev_g35`, `esp32dev_g35_debug`, `esp32c3_g35` and `esp32c3_g35_debug`, all with `-D WLED_ENABLE_G35`. `npm ci && npm run build && npm test`: 16/16 pass. `pio run -e esp32dev_g35` and `pio run -e esp32c3_g35`: SUCCESS. `build_output/release/` has `WLED_17.0.0-devV5_ESP32_G35.bin` and `WLED_17.0.0-devV5_ESP32-C3_G35.bin`. The kit was already committed on `g35` (a360e82), `platformio_override.ini` included.
+- Cloud-container notes: the tasmota platform sets `SSL_CERT_FILE`/`REQUESTS_CA_BUNDLE` to its own penv certifi bundle, so toolchain downloads fail TLS behind the agent proxy until the proxy CA is appended to `~/.platformio/penv/.../certifi/cacert.pem`. The PlatformIO registry (`api.`/`dl.registry.platformio.org`) had to be allowed; a personal cloud environment "WLED" now allows them.
+- Gate A (ESP32-DevKitC, WROOM-32U): Michael built and flashed `esp32dev_g35` on his Mac (PlatformIO in a Python 3.14 venv; the tasmota platform rejects Python outside 3.10–3.14). Upload `[SUCCESS]`, chip ESP32-D0WDQ6 rev v1.0, 4 MB flash. Same sizes as the cloud build (RAM 86,888 B, flash 1,334,851 B). Serial log: `rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)` … `entry 0x40080554`, then `Ada` (WLED's Adalight greeting at the end of `setup()`), no crash.
+- Gate A result, ESP32: asked whether `WLED-AP` appears and `http://4.3.2.1` loads, Michael reported: "Yes, both appear to work."
+- Gate A result, C3: not tested. Michael: "I still need to test the C3 but don't have one to test atm. Would like to proceed with the next sprint but will follow back on this when I get another C3 to test against." The `esp32c3_g35` build itself is verified.
+- Not verified: C3 boot, serial output and the `ARDUINO_USB_CDC_ON_BOOT` setting.
+- Next: Sprint 01 (protocol core and host tests), with Michael's OK to go ahead while the C3 boot test waits for hardware.
