@@ -8,7 +8,7 @@ Claude reads this file at the start of every session and updates it at the end o
 |---|---|---|---|---|
 | 00 | Setup and baseline builds | waiting on human gate | | |
 | 01 | Protocol core and host tests | done | 2026-12-04 | |
-| 02 | Hardware spike (standalone) | not started | | |
+| 02 | Hardware spike (standalone) | in progress | | |
 | 03 | G35Bus and RMT slot transport | not started | | |
 | 04 | First light: TYPE_G35 in WLED | not started | | |
 | 05 | Settings UI | not started | | |
