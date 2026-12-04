@@ -7,7 +7,7 @@ Claude reads this file at the start of every session and updates it at the end o
 | # | Sprint | Status | Closed | Commit |
 |---|---|---|---|---|
 | 00 | Setup and baseline builds | waiting on human gate | | |
-| 01 | Protocol core and host tests | not started | | |
+| 01 | Protocol core and host tests | done | 2026-12-04 | |
 | 02 | Hardware spike (standalone) | not started | | |
 | 03 | G35Bus and RMT slot transport | not started | | |
 | 04 | First light: TYPE_G35 in WLED | not started | | |
@@ -20,10 +20,10 @@ Status values: `not started` · `in progress` · `blocked: <reason>` · `waiting
 
 ## Current focus
 
-Next: **Sprint 01**. Sprint 00 is complete except the C3 part of Gate A, which Michael deferred until he has a C3 board (see Open questions).
+Next: **Sprint 02** (standalone hardware spike; needs the DevKitC, a G35 string and, for gate C, a C3). Sprint 00 is complete except the C3 part of Gate A, which Michael deferred until he has a C3 board (see Open questions).
 
 Carry-over tasks for Sprint 01 (Michael, 2026-12-04):
-1. Fix the branch wording in `CLAUDE.md`: sprint branches are `g35-sprint-NN`, not `g35/*` (see Open questions).
+1. Done in Sprint 01: `CLAUDE.md` now names `g35-sprint-NN` branches and has a "One branch per sprint" rule.
 2. Write the Sprint 01 PR description to the AGENTS.md rules: Michael's summary in his own words at the top, a clear AI-involvement declaration, the `.github/PULL_REQUEST_TEMPLATE.md` sections, and `_You are interacting with an AI system_` as the last line. PR #1 (Sprint 00, merged) is left as it is.
 
 ## Baseline (filled in by Sprint 00)
@@ -52,11 +52,13 @@ These are facts observed on the real strings. Later sprints rely on them.
 | 2026-12-02 | Slot encoding through the existing RmtHiDriver | No ISR changes; shares RMT allocation | ADR-1 |
 | 2026-12-02 | TYPE_G35 = 39, a digital type under BusDigital | Reuses brightness, ABL, segments and config | ADR-2, ADR-3 |
 | 2026-12-02 | Target: up to 4 strings on one ESP32-DevKitC (one RMT channel each, sent in parallel); C3 = 1 string | Michael's planned installs use up to 4 strings per controller | architecture §6 |
+| 2026-12-04 | `mapColor()` caps `maxIntensity` at `MAX_INTENSITY` (0xCC); `maxIntensity = 0` maps every color to off. `packFrame()` stays raw | Hard rule 5 enforced where colors are made; the spike can still send raw intensities | brief 01 |
+| 2026-12-04 | `slotBit0Word`/`slotBit1Word` split odd tick counts as t/2 + (t - t/2); added `G35::FRAME_BITS` = 26; `G35Protocol.h` includes only `<cstdint>` and `<cstddef>` (no `<cstring>` needed) | Exact slot length for any clock; no magic 26 in the packer | brief 01 |
 
 ## Open questions
 
 - Sprint 00 Gate A, C3 part: boot test deferred until a C3 board is available (Michael's decision, 2026-12-04). Run `esp32c3_g35` upload + monitor, check `WLED-AP` and the UI, then mark Sprint 00 `done`. Sprint 01 needs no hardware. Later sprints have C3 gates (02 gate C, 04 gate E, 05 gate F C3 check, 06 spot-check), so a C3 board is needed by Sprint 02.
-- Sprint branches: git cannot hold both `g35` and `g35/<name>` (`refs/heads/g35` is a file). Sprint branches are therefore named `g35-sprint-NN`, branched from `g35`. CLAUDE.md's "`g35/*` branch" wording gets fixed in Sprint 01 (carry-over task 1).
+- Sprint 03: time `G35::appendFrameSlots()` inside `show()` on the ESP32. WLED compiles with `-Os`; consider `WLED_O2_ATTR` on the caller if 63 frames take noticeably longer than the ~0.1 ms estimate (g35-reviewer, Sprint 01).
 - Multi-string on a C3 would need a new SPI-based G35 driver (ADR-1 option E). Out of scope unless a C3 multi-string controller is wanted later.
 
 ## Session log
@@ -68,6 +70,14 @@ These are facts observed on the real strings. Later sprints rely on them.
 - Not verified / assumptions: …
 - Next: …
 -->
+
+### 2026-12-04: Sprint 01: Protocol core and host tests
+- Did: on branch `g35-sprint-01`. Added `wled00/src/WLEDpixelBus/G35Protocol.h` (namespace `G35`: `packFrame`, `slotBytesFor`, `appendFrameSlots`, `Color12`, `mapColor`, `rmtItem`, `slotBit0Word`, `slotBit1Word`, constants) and `tools/g35/host-test/` (`g35_vectors.h` generated, `test_g35_protocol.cpp`, `Makefile`, local `.gitignore`). `appendFrameSlots` ORs one 3-bit pattern per data bit and touches the next byte only when the pattern crosses into it. Carry-over 1 done (CLAUDE.md branch wording).
+- Verified: `make -C tools/g35/host-test` with `-Werror`: 12 vector frames, 359 checks, 0 failures. Mutation check: broken copies of the header (wrong byte-spill offset, wrong 0-bit pattern, truncating intensity, no intensity floor, no `maxIntensity` cap, no channel rounding) each make the tests fail. The header compiles with `-Wall -Wextra -Werror` under the firmware toolchains xtensa-esp32-elf-g++ 15.2.0 and riscv32-esp-elf-g++ 15.2.0. `gen_vectors.py` output matches `docs/g35/test-vectors.json`. `pio run -e esp32dev_g35` and `-e esp32c3_g35`: SUCCESS, sizes unchanged from the baseline (nothing includes the header yet).
+- Not verified: speed on the ESP32. Estimated at a few hundred cycles per frame (26 loop iterations), so roughly 0.1 ms for 63 frames at 160 MHz; not measured.
+- Review: `g35-reviewer` found no blocking issues (its own mutation check caught all 8 mutations). Fixed: valid `ticksPerSlot` range documented (2..0x7FFF), `FRAME_BITS` comment, decisions table order. Deferred to Sprint 03: on-target timing of `appendFrameSlots` (Open questions). Ignored: no AI marker in `Makefile`/`.gitignore` (not C++), `CXX ?= g++` (harmless).
+- API skim: Michael ran `/sprint-close` without asking for renames and approved the close ("yes"), so the `G35::` names stand.
+- Next: Sprint 02 (hardware spike). Sprint 01 PR description follows carry-over 2.
 
 ### 2026-12-03: Sprint 00: Setup and baseline builds
 - Did: worked on branch `g35-sprint-00` (one branch per sprint, as Michael asked). Installed PlatformIO 6.2.0 in the cloud container. Ran the web UI build and both G35 firmware builds. Recorded the baseline sizes.
