@@ -22,9 +22,10 @@ Status values: `not started` · `in progress` · `blocked: <reason>` · `waiting
 
 Next: **Sprint 02** (standalone hardware spike; needs the DevKitC, a G35 string and, for gate C, a C3). Sprint 00 is complete except the C3 part of Gate A, which Michael deferred until he has a C3 board (see Open questions).
 
-Carry-over tasks for Sprint 01 (Michael, 2026-12-04):
-1. Done in Sprint 01: `CLAUDE.md` now names `g35-sprint-NN` branches and has a "One branch per sprint" rule.
-2. Write the Sprint 01 PR description to the AGENTS.md rules: Michael's summary in his own words at the top, a clear AI-involvement declaration, the `.github/PULL_REQUEST_TEMPLATE.md` sections, and `_You are interacting with an AI system_` as the last line. PR #1 (Sprint 00, merged) is left as it is.
+Carry-over for Sprint 02 (Michael, 2026-12-04):
+1. Add this PR rule to the sprint workflow in `CLAUDE.md`, then follow it: before pushing a sprint branch, write the PR description with Michael (the `.github/PULL_REQUEST_TEMPLATE.md` sections, his summary in his own words, an AI-involvement declaration, `_You are interacting with an AI system_` as the last line). The Claude Code UI creates a PR as soon as the branch is pushed; replace that PR's description with the agreed one right away. Michael merges only after that. Why: the auto-generated descriptions of #1 and #3 were merged before they were fixed, and #3's claimed reviews and code Michael had not confirmed.
+
+Sprint 01 carry-overs, closed: `CLAUDE.md` branch wording fixed in Sprint 01. PR #3 (Sprint 01) was merged with the auto-generated description; afterwards its description was replaced with a neutral, corrected one that states nothing on Michael's behalf. PR #1 stays as merged.
 
 ## Baseline (filled in by Sprint 00)
 
