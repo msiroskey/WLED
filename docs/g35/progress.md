@@ -22,6 +22,10 @@ Status values: `not started` · `in progress` · `blocked: <reason>` · `waiting
 
 Next: **Sprint 01**. Sprint 00 is complete except the C3 part of Gate A, which Michael deferred until he has a C3 board (see Open questions).
 
+Carry-over tasks for Sprint 01 (Michael, 2026-12-04):
+1. Fix the branch wording in `CLAUDE.md`: sprint branches are `g35-sprint-NN`, not `g35/*` (see Open questions).
+2. Write the Sprint 01 PR description to the AGENTS.md rules: Michael's summary in his own words at the top, a clear AI-involvement declaration, the `.github/PULL_REQUEST_TEMPLATE.md` sections, and `_You are interacting with an AI system_` as the last line. PR #1 (Sprint 00, merged) is left as it is.
+
 ## Baseline (filled in by Sprint 00)
 
 | Env | Flash used | RAM used | Notes |
@@ -52,7 +56,7 @@ These are facts observed on the real strings. Later sprints rely on them.
 ## Open questions
 
 - Sprint 00 Gate A, C3 part: boot test deferred until a C3 board is available (Michael's decision, 2026-12-04). Run `esp32c3_g35` upload + monitor, check `WLED-AP` and the UI, then mark Sprint 00 `done`. Sprint 01 needs no hardware. Later sprints have C3 gates (02 gate C, 04 gate E, 05 gate F C3 check, 06 spot-check), so a C3 board is needed by Sprint 02.
-- Sprint branches: git cannot hold both `g35` and `g35/<name>` (`refs/heads/g35` is a file). Sprint branches are therefore named `g35-sprint-NN`, branched from `g35`. CLAUDE.md's "`g35/*` branch" wording should become `g35-*`.
+- Sprint branches: git cannot hold both `g35` and `g35/<name>` (`refs/heads/g35` is a file). Sprint branches are therefore named `g35-sprint-NN`, branched from `g35`. CLAUDE.md's "`g35/*` branch" wording gets fixed in Sprint 01 (carry-over task 1).
 - Multi-string on a C3 would need a new SPI-based G35 driver (ADR-1 option E). Out of scope unless a C3 multi-string controller is wanted later.
 
 ## Session log
