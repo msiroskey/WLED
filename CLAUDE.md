@@ -75,6 +75,7 @@ Run firmware builds with a 10-minute timeout. Run them one at a time, since para
 ## Sprint workflow
 
 - **Run one sprint per session.** Start with `/sprint NN`. The brief in `docs/g35/sprints/` is the contract: goal, scope, tasks, acceptance criteria and human gates.
+- **One branch per sprint.** Create `g35-sprint-NN` from `g35`, commit and push the sprint there, and open its PR against `g35`. `main` gets G35 only once, after Sprint 08 (draft PR #2). Git cannot hold `g35/<name>` branches next to `g35`.
 - Plan first. Mirror the brief's tasks in the task list, then implement, then verify.
 - **Stop at every HUMAN GATE.** You cannot see the lights. Give the human the exact steps and what to look for, then wait for the result. Record what they report in `progress.md`, using their words.
 - Finish with `/sprint-close`. It runs the `g35-reviewer` subagent, checks the acceptance criteria, updates `progress.md` and proposes a commit message. Commit only after the human confirms.
@@ -95,4 +96,4 @@ Run firmware builds with a 10-minute timeout. Run them one at a time, since para
 
 1. Read `docs/g35/progress.md` and the current sprint brief.
 2. AGENTS.md requires an explicit "yes, I'll review and take responsibility" from the human before you edit files. Ask once at the start of each session.
-3. Run `git status` and confirm you are on branch `g35` (or a `g35/*` branch) with a clean tree, or that you know what the pending changes are.
+3. Run `git status` and confirm you are on branch `g35` (or a `g35-sprint-NN` sprint branch made from `g35`) with a clean tree, or that you know what the pending changes are.
